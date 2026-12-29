@@ -1,0 +1,8 @@
+{
+  "_note": "REAL ciphertext captured from the pre-B54 raw-sha256 _fernet path (HEAD before the KDF change). Proves absent key_id decrypts via LEGACY sha256.",
+  "user_id": "legacy-user",
+  "name": "gh_token",
+  "value": "gho_LEGACY_VALUE",
+  "key": "test-secret-key-of-sufficient-entropy-length-0123456789",
+  "ciphertext": "gAAAAABqdx5jJEkAYiZQF9LlDA2Rz6OYU1hB_TtT2o1_UP9RNRHIqq6IJ57QEX-wPlBMxRF4XuOqQTuW5Yc3gTkgQsPh1vK8yqyXaVbvu43JAq5fww2oNjGOSdak_KmCWNjXoUzRIW4crFR6acH9YbHuD9tcY1sgOQ=="
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "run_id": "r-golden",
+  "repo": "loom",
+  "base_sha": "<sha>",
+  "head_sha": "<sha>",
+  "contract": {
+    "allowed_files": ["a.py"],
+    "forbidden_files": ["cfg.py"],
+    "criteria": []
+  },
+  "gate2": {
+    "exit_code": 0,
+    "passed": true,
+    "checks": [
+      {"id": "boundary", "status": "passed"},
+      {"id": "promised_tests", "status": "passed"},
+      {"id": "runaway", "status": "passed"}
+    ],
+    "report": ["gate2: pass — 2 changed lines"]
+  },
+  "targeted_tests": {"command": "pytest tests/test_x.py", "passed": 3, "failed": 0},
+  "lint": {"command": "ruff check .", "status": "pass"},
+  "timestamps": {"gated_at": "2026-01-01T00:00:00Z"},
+  "tool_versions": {"git": "git 2.0.0-test", "python": "3.13.0-test"}
+}

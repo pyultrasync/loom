@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}dag node{% endblock %}
+{% block content %}
+<style>
+  .dag-node-detail .empty{color:var(--pus-text-dim)}
+  .dag-node-detail dt{color:var(--pus-text-muted)}
+</style>
+<section id="dag-node" class="dag-node-detail">
+  <p><a href="/ui/dag">← DAG</a></p>
+  <h2>{{ detail.issue_id }}</h2>
+  <dl>
+    <dt>need</dt>
+    <dd>{% if detail.need %}{{ detail.need }}{% else %}<span class="empty">—</span>{% endif %}</dd>
+    <dt>status</dt>
+    <dd>{% if detail.status %}{{ detail.status }}{% else %}<span class="empty">—</span>{% endif %}</dd>
+    <dt>blocked by</dt>
+    <dd>{% if detail.blockers %}{{ detail.blockers|join(', ') }}{% else %}<span class="empty">none</span>{% endif %}</dd>
+    <dt>blocks</dt>
+    <dd>{% if detail.dependents %}{{ detail.dependents|join(', ') }}{% else %}<span class="empty">none</span>{% endif %}</dd>
+    <dt>PR</dt>
+    <dd>{% if detail.pr_url %}{{ detail.pr_url }}{% else %}<span class="empty">no PR</span>{% endif %}</dd>
+  </dl>
+  <h3>status history</h3>
+  <ul class="dag-node-detail__history">
+    {% for h in detail.history %}
+    <li>{{ h.ts }} — {{ h.kind }}</li>
+    {% else %}
+    <li><span class="empty">no history</span></li>
+    {% endfor %}
+  </ul>
+  <h3>failure evidence</h3>
+  <ul class="dag-node-detail__failures">
+    {% for f in detail.failures %}
+    <li>{{ f.ts }} — {{ f.detail }}</li>
+    {% else %}
+    <li><span class="empty">no failures</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

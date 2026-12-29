@@ -1,0 +1,27 @@
+# Fixture catalog for b12-catalog-coverage-model tests. Mirrors the top-level
+# section SHAPES of the repo's real catalog.yaml (dict services/external/
+# external_registrations, dict-of-lists observability, dict-of-strings resources)
+# plus a degenerate empty section. Names are demo-* so no real service is probed.
+services:
+  demo-server:
+    kind: process
+    optional: true
+    health:
+      - {type: http, target: "http://localhost:9/healthz", expect: 200}
+    notes: demo server
+  demo-worker:
+    kind: scheduled
+    notes: demo worker
+external:
+  demo-db:
+    kind: docker-compose
+    notes: demo database
+observability:
+  logs: ["a.log", "b.log"]
+external_registrations:
+  demo-oauth:
+    where: "demo settings"
+    registered: "http://localhost:9/cb"
+resources:
+  root: "~/demo"
+empty_section:

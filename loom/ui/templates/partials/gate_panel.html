@@ -1,0 +1,55 @@
+<section id="gate-{{ run_id }}" class="gate-panel" style="border-color: var(--accent)">
+  {% if plans %}
+  <h2 class="gate-panel__title" style="color: var(--accent)">Approval evidence</h2>
+  {% for p in plans %}
+  <article class="gate-panel__plan" data-slug="{{ p.slug }}">
+    <h3 class="gate-panel__slug">{{ p.slug }}</h3>
+    <p class="gate-panel__objective">{{ p.objective }}</p>
+    <p class="gate-panel__allowed">allowed: {{ p.allowed_files | join(', ') }}</p>
+    <p class="gate-panel__forbidden">forbidden: {{ p.forbidden_files | join(', ') }}</p>
+    {%- if p.review %}
+    <p class="gate-panel__drift">Review result: {{ p.review.severity }}{% if p.review.violations %} — {{ p.review.violations | join('; ') }}{% endif %}{% if p.review.suspicion %} (the reviewer also flagged a suspicion){% endif %}</p>
+    {%- if p.review.missing_input %}
+    <p class="gate-panel__reviewer-note">Reviewer note: {{ p.review.missing_input }}</p>
+    {%- endif %}
+    {%- else %}
+    <pre class="gate-panel__drift">{{ p.drift_report }}</pre>
+    {%- endif %}
+    {% if p.mechcheck %}
+    <pre class="gate-panel__mechcheck">{{ p.mechcheck }}</pre>
+    {% endif %}
+    <p class="gate-panel__shas">
+      <span class="gate-panel__base">{{ p.base_sha }}</span>
+      &rarr;
+      <span class="gate-panel__head">{{ p.head_sha }}</span>
+    </p>
+    {%- if p.change %}
+    <h4>Files changed</h4>
+    {% if p.change.error %}
+    <p class="gate-panel__unread">The change could not be read: {{ p.change.error }}</p>
+    {% endif %}
+    {% if p.change.files %}
+    <ul class="gate-panel__files">
+      {% for f in p.change.files %}
+      <li>{{ f }}</li>
+      {% endfor %}
+    </ul>
+    {% elif not p.change.error %}
+    <p>No files changed.</p>
+    {% endif %}
+    {% if p.change.diff %}
+    <h4>Diff</h4>
+    {% if p.change.diff_total > p.change.diff | length %}
+    <p class="gate-panel__cut">Diff cut: showing the first {{ p.change.diff | length }} of {{ p.change.diff_total }} characters.</p>
+    {% endif %}
+    <pre class="gate-panel__diff">{{ p.change.diff }}</pre>
+    {% endif %}
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% elif error %}
+  <p class="gate-panel__unread">The change could not be read: {{ error }}</p>
+  {% else %}
+  <p class="gate-panel__empty" hidden>No pending approval.</p>
+  {% endif %}
+</section>

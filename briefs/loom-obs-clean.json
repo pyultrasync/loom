@@ -1,0 +1,59 @@
+{
+  "goal": "OBS-CLEAN v3 — Program observability in loom (CLEAN-STATE program 3, superseding the retired crash-test program 092fd644): a read-only /programs surface in the existing loom web UI showing each program's DAG state end-to-end (nodes with Plane state, the runs each node launched with their verdicts, battery status, and the completion proof when one exists), plus a CLI twin `python -m loom.plan status --program <id>` printing the same picture — BOTH consuming the shared read-model that ALREADY EXISTS on main (loom/programs/read_model.py, merged as PR #239; it is a dependency to consume, never to rebuild)",
+  "constraints": [
+    "EXISTING DEPENDENCY, not deliverable: loom/programs/read_model.py is merged and stable — every issue consumes it; any plan that recreates or forks it is a defect; extending it with additive read-only functions is allowed when a consumer needs a query it lacks",
+    "READ-ONLY arc: no issue may add a write path to programs, runs, Plane, or the battery from the new surface or CLI; enforced by consumers importing ONLY names from an explicit allowlist of read_model functions (exact-equality ast assertion — never a verb-substring blocklist)",
+    "additive to the running server: new routes and modules only; existing routes, auth, and the DB schema must not change (no migrations)",
+    "the web surface lives under loom/ui/ ONLY (routes registered via configure_ui in loom/ui/routes.py calling app.include_router; app factory in loom/server/app.py; templates under loom/ui/templates/): every file census names these real locations — loom/web/ and repo-root templates/ do not exist",
+    "discovery greps are DERIVED from the repo's actual FastAPI vocabulary (APIRouter/include_router/configure_ui) and declared with the expectation of returning non-empty; a mandatory grep that returns empty is a hard stop for ESCALATION — and any VP park citing a repo-state fact will be machine-checked against the checkout and refused if false, with the check output handed to the builder",
+    "WIRING IS PART OF EVERY DELIVERABLE: each issue introducing a new module/symbol declares its consumer in the typed wiring_consumers contract field (an import site this issue itself creates, or an inventory tag naming the exact sibling issue that consumes it); the ship gate refuses unexcused orphans — plan accordingly, never split a module from its consumer across issues without the tag",
+    "any acceptance test in one issue that reads a file produced by another issue forces a blocks edge — cross-issue file dependencies and parallelism are mutually exclusive",
+    "degenerate cases are first-class acceptance: program with zero runs, Plane unreachable (labeled placeholder, never a 500), missing battery dir, missing proof — absence of data must be distinguishable from healthy-empty",
+    "auth/session handling reuses the existing UI session mechanism unchanged; new routes sit behind the same guard as existing UI pages",
+    "every new test directory or package-style test path in a census includes its __init__.py explicitly (the repo uses package-style test collection)",
+    "battery scenario files are named scenario_NN_<use_case_id>.py with scenario_id EXACTLY equal to the use-case id (the satisfied-probe maps issues to scenarios by these ids); every issue's advances list uses these exact ids",
+    "self-modification discipline: this program targets the loom repo; acceptance criteria must not assume the running server has the change until the post-merge restart — deploy verification steps are labeled [MANUAL DEPLOYMENT GATE] and never mixed into CI assertions",
+    "a shared module created by one issue and consumed by others appears in the FILE CENSUS of its creator ONLY — consumers import it read-only without censusing it (a census entry means may-edit, and two parallel may-edits on one file is the conflict the DAG rule forbids); when a consumer genuinely must edit the shared module, that edit belongs to the creator issue or forces a blocks edge"
+  ],
+  "use_cases": [
+    {
+      "id": "uc-program-glance",
+      "actor": "operator",
+      "scenario": "opens /programs in the loom web UI while a program is mid-flight",
+      "expected_outcome": "sees every program listed with per-node Plane state, the runs each node launched with their verdicts, and battery status, without touching loom.db or Plane by hand"
+    },
+    {
+      "id": "uc-cli-twin",
+      "actor": "operator or a headless session",
+      "scenario": "runs `python -m loom.plan status --program <id>` in a terminal",
+      "expected_outcome": "prints the same node/run/verdict/battery/proof picture the web surface shows, from the same read-model"
+    },
+    {
+      "id": "uc-degenerate-honesty",
+      "actor": "operator",
+      "scenario": "views a program while Plane is unreachable, or one with no battery dir or no runs yet",
+      "expected_outcome": "the surface renders with each missing source explicitly labeled (never a 500, never silently blank), so absence of data is distinguishable from healthy-empty"
+    },
+    {
+      "id": "uc-completion-proof",
+      "actor": "operator",
+      "scenario": "views a program whose loop has finished and written a CompletionProof",
+      "expected_outcome": "the proof is rendered on the program page (per-scenario battery rows, timestamps, attempt history) as the authoritative done-record"
+    }
+  ],
+  "config_answers": {
+    "program": "loom-obs-clean",
+    "checkout": "~/git/clones/loom-obs-target",
+    "repo": "https://github.com/amiramir99/loom",
+    "risk_tier": "low",
+    "paid_models": "subscription-cli",
+    "user_id": "a1775a5c4c1742ee9420d24b2953825d"
+  },
+  "operator_notes": [
+    "PROGRAM 3, operator GO 2026-08-18: the clean-state test of the hardened stack. Program 092fd644 is RETIRED as the crash-test program — its one real deliverable (the read-model) is this brief's existing dependency; its Plane project and state are historical and must not be touched or reused.",
+    "ZERO-HAND-TOUCH RULE (binding on the orchestration layer, Fable included): after planning completes, no state surgery, no manual resets, no hand-driven refires — failures resolve through the machinery (watchdog refires within bounds, typed holds, honest terminal failures) or the program fails honestly and the failure IS the result. The proof, if written, must be creditable to the machinery alone.",
+    "Every constraint above is a paid-for lesson from the crash-test program: the wiring-consumer rule (9 unwired instances), the park-refusal machine-check (3 fictional parks), the exact scenario-id mapping (probe mapping gap), the read-model as existing dependency (its rebuild would be the tenth unwired instance).",
+    "v2 2026-08-18: one clarifying constraint after the reviewer correctly rejected plan attempt 1 (shared facade censused by two parallel consumers) — census semantics stated explicitly",
+    "v3 2026-08-18: goal string prefixed OBS-CLEAN v3 — persist_plan names the Plane project from the truncated goal, which collided 409 with the retired program-2 project sharing the same opening words; the durable fix (salt project name with the config program slug) is on the findings ledger"
+  ]
+}

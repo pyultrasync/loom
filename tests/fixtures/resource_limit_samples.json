@@ -1,0 +1,13 @@
+{
+  "_source": "E13-captured CLI session-limit output (docs/SIMULATION.md E13; loom soak logs)",
+  "captured": [
+    "You've hit your session limit · resets 10:20am (America/Toronto)",
+    "You've hit your session limit · resets 1:10pm (America/Toronto)",
+    "You've hit your weekly limit · resets 3pm (America/Toronto)"
+  ],
+  "non_matching": [
+    "rate limit",
+    "429 Too Many Requests",
+    "resets 3pm (America/Toronto)"
+  ]
+}

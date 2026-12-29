@@ -1,0 +1,11 @@
+{
+  "_capture_note": "CAPTURED live from pinned Plane CE v1.4.0 on 2026-08-02. The signature is HMAC-SHA256(secret, raw_body) hex over the EXACT raw_body string; tests re-sign raw_body with a TEST secret \u2014 the recorded signature documents format only (the real secret is not derivable from it and lives only in .env).",
+  "headers": {
+    "User-Agent": "Autopilot",
+    "Content-Type": "application/json",
+    "X-Plane-Delivery": "cc58c182-6bce-4889-8ff8-af42e4b2bc1c",
+    "X-Plane-Event": "project",
+    "X-Plane-Signature": "cf91ba99f07858806e4b0a16ba0d99214676b6123b1962d8e6179efaca321b02"
+  },
+  "raw_body": "{\"event\": \"project\", \"action\": \"created\", \"webhook_id\": \"dbb862b3-4866-4633-99f8-1c753e54fb28\", \"workspace_id\": \"b8db279b-7c4d-4275-b25e-7cb4aea2d93f\", \"workspace_slug\": \"loom\", \"data\": {\"id\": \"6957f16f-3221-4a54-95fb-020a94e37635\", \"cover_image_url\": null, \"created_at\": \"2026-08-02T19:49:40.126407Z\", \"updated_at\": \"2026-08-02T19:49:40.126423Z\", \"deleted_at\": null, \"name\": \"webhook capture\", \"description\": \"\", \"description_text\": null, \"description_html\": null, \"network\": 2, \"identifier\": \"WHCAP2\", \"emoji\": null, \"icon_prop\": null, \"module_view\": false, \"cycle_view\": false, \"issue_views_view\": false, \"page_view\": true, \"intake_view\": false, \"is_time_tracking_enabled\": false, \"is_issue_type_enabled\": false, \"guest_view_all_features\": false, \"cover_image\": null, \"archive_in\": 0, \"close_in\": 0, \"logo_props\": {\"icon\": {\"name\": \"star\", \"color\": \"#f38e82\"}, \"in_use\": \"icon\"}, \"archived_at\": null, \"timezone\": \"UTC\", \"external_source\": null, \"external_id\": null, \"created_by\": \"3b684198-e88d-47a1-a430-3478dd4ca992\", \"updated_by\": null, \"workspace\": \"b8db279b-7c4d-4275-b25e-7cb4aea2d93f\", \"default_assignee\": null, \"project_lead\": null, \"cover_image_asset\": null, \"estimate\": null, \"default_state\": null}, \"activity\": {\"field\": null, \"new_value\": null, \"old_value\": null, \"actor\": {\"id\": \"3b684198-e88d-47a1-a430-3478dd4ca992\", \"first_name\": \"Owner\", \"last_name\": \"Example\", \"email\": \"owner@example.com\", \"avatar\": \"\", \"avatar_url\": null, \"display_name\": \"owner\"}, \"old_identifier\": null, \"new_identifier\": null}}"
+}

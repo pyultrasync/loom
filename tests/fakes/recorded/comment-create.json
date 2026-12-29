@@ -1,0 +1,20 @@
+{
+    "id": "1ae375df-d878-41fa-97b7-1c4671fa7d12",
+    "created_at": "2026-08-02T17:57:22.665222Z",
+    "updated_at": "2026-08-02T17:57:22.642759Z",
+    "deleted_at": null,
+    "comment_html": "<p>captured comment shape — remedy text goes here</p>",
+    "attachments": [],
+    "access": "INTERNAL",
+    "external_source": null,
+    "external_id": null,
+    "edited_at": null,
+    "created_by": "3b684198-e88d-47a1-a430-3478dd4ca992",
+    "updated_by": "3b684198-e88d-47a1-a430-3478dd4ca992",
+    "project": "4efb1348-1d4f-470f-93e0-696a0ac5fb2b",
+    "workspace": "b8db279b-7c4d-4275-b25e-7cb4aea2d93f",
+    "description": "00deddae-5adb-491f-b033-cd53f858fcab",
+    "issue": "747727b2-7f52-456f-86cf-6e206762a335",
+    "actor": "3b684198-e88d-47a1-a430-3478dd4ca992",
+    "parent": null
+}

@@ -1,0 +1,30 @@
+{
+  "goal": "Build a tiny stdlib Python CLI `greet NAME [--shout]` in a sandbox repo, with a pytest suite.",
+  "constraints": [
+    "Python standard library only",
+    "Hermetic tests, no network",
+    "One module plus one test file"
+  ],
+  "use_cases": [
+    {
+      "id": "uc-greet-default",
+      "actor": "user",
+      "scenario": "runs greet Ada",
+      "expected_outcome": "prints 'Hello, Ada!' and exits 0"
+    },
+    {
+      "id": "uc-greet-shout",
+      "actor": "user",
+      "scenario": "runs greet Ada --shout",
+      "expected_outcome": "prints 'HELLO, ADA!' and exits 0"
+    }
+  ],
+  "config_answers": {
+    "program": "eval-greeter-cli",
+    "risk_tier": "low",
+    "paid_models": "subscription-cli"
+  },
+  "operator_notes": [
+    "evaluation program; see docs/EVALUATION.md"
+  ]
+}

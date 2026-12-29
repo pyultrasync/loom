@@ -1,0 +1,10 @@
+# plan-config.yaml — config-first planning answers (PROGRAM-PLANNER-SPEC.md §6.3).
+# The interviewer reads this FIRST and asks the operator ONLY questions not
+# answered here. Loaded by loom.plan.config.load_plan_config into a validated
+# PlanningConfig. Registered in catalog.yaml (resources) and cross-noted in
+# env-registry.yaml — this is a committed config RESOURCE, NOT an env knob.
+paid_models: false           # loom bills via the Claude Code CLI subscription — no paid API models by default
+budget_envelope: standard    # standing budget envelope for planned programs
+risk_tier: balanced          # default risk posture for issue derisking
+deadline_class: normal       # default urgency class
+open_model_policy: prefer-open  # policy for open-weight model use

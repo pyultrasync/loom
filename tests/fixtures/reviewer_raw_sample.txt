@@ -1,0 +1,7 @@
+The ProgramPlan is coherent and the dependency edges resolve. My verdict:
+
+```json
+{"verdict": "approved", "concerns": ["issue 2 needs tighter acceptance"], "amended_plan": null}
+```
+
+I recommend shipping once the noted concern is addressed.

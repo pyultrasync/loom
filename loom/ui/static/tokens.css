@@ -1,0 +1,41 @@
+/* loom UI design tokens — B12 THEME foundation slice (b12-theme-tokens).
+   Palette + typography extracted verbatim from the predecessor dashboard's
+   static CSS (dashboard/src/App.css @ cad6839). CSS custom properties only,
+   :root scope; no element is styled here. Per-page application of these
+   tokens is the sibling slice b12-theme-apply-pages. The --pus- namespace
+   keeps them additive — theme.css's own tokens are untouched. */
+:root {
+  /* palette — dashboard/src/App.css */
+  --pus-bg: #0b1220;             /* body background */
+  --pus-surface: #111a2e;        /* card / panel / input */
+  --pus-surface-raised: #0f1830; /* picker dropdown */
+  --pus-surface-deep: #020617;   /* log block */
+  --pus-drift: #0f172a;          /* drift block */
+  --pus-border: #1e293b;         /* hairline border */
+  --pus-border-strong: #334155;  /* stronger border */
+  --pus-text: #e2e8f0;           /* primary text */
+  --pus-text-muted: #94a3b8;     /* secondary text */
+  --pus-text-dim: #64748b;       /* dim / empty text */
+  --pus-text-chip: #cbd5e1;      /* pill count text */
+  --pus-accent: #3b82f6;         /* focus / hover accent */
+  --pus-link: #60a5fa;           /* anchor */
+  --pus-active: #1d3a8a;         /* active picker option */
+  --pus-hover: #16223e;          /* hovered picker option */
+  --pus-warn: #f59e0b;           /* waiting / block amber */
+  --pus-success: #22c55e;        /* done / approve green */
+  --pus-danger: #ef4444;         /* reject / violation red */
+
+  /* program-DAG node-status hues — one per pinned loom.plan.executor.NodeStatus
+     (b58-dag-status-colors); blocked also drawn hatched in pages/dag.html */
+  --pus-status-ready: #64748b;      /* ready — not yet launched */
+  --pus-status-running: #3b82f6;    /* running — a run in progress */
+  --pus-status-succeeded: #22c55e;  /* succeeded */
+  --pus-status-failed: #ef4444;     /* failed — solid border */
+  --pus-status-blocked: #94a3b8;    /* blocked — transitive blocker failed */
+  --pus-status-paused: #f59e0b;     /* paused — budget hold, blocked-pending-operator (hatched) */
+
+  /* typography — dashboard/src/App.css body font */
+  --pus-font-sans: -apple-system, "SF Pro Text", sans-serif;
+  --pus-font-size: 14px;
+  --pus-line-height: 1.5;
+}

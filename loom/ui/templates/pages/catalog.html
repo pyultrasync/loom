@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}catalog{% endblock %}
+{% block content %}
+<section id="catalog" class="catalog">
+  <h2 class="catalog__title">Catalog coverage</h2>
+  <div class="catalog__grid">
+    {% for t in tiles %}
+    <article class="tile status-{{ t.status }}" data-status="{{ t.status }}"
+             data-section="{{ t.section }}" style="border-color: {{ t.hue }}">
+      <span class="tile__section">{{ t.section }}</span>
+      <span class="tile__name">{{ t.name }}</span>
+      <span class="tile__detail">{{ t.detail }}</span>
+      <span class="tile__status">{{ t.status }}</span>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
