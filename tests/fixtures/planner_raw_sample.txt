@@ -1,0 +1,22 @@
+I analyzed the brief and decomposed the AI-SemaTrack hardening work into a small dependency-ordered set of atomic issues. Here is the plan:
+
+```json
+{
+  "issues": [
+    {
+      "idx": 0,
+      "title": "Atomic ledger append with fsync guard",
+      "description": "Replace any direct open-append to the events ledger with the fsync-guarded writer so a crash mid-write cannot truncate a record."
+    },
+    {
+      "idx": 1,
+      "title": "Bounded retry on transient transport failures",
+      "description": "Wrap the transport call in the classified bounded-retry seam so transient network faults retry instead of escalating as work failures."
+    }
+  ],
+  "edges": [[0, 1]],
+  "rationale": "Ledger durability is a prerequisite for the retry loop to be observable."
+}
+```
+
+That completes the decomposition: every issue carries an atomic title and a concrete description, ordered so the ledger hardening lands before the retry work.

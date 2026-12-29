@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}dag{% endblock %}
+{% block content %}
+<style>
+  .dag-legend{display:flex;gap:16px;list-style:none;padding:0;margin:0 0 16px}
+  .dag-legend__swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+  .dag-legend__swatch--held{border:1px dashed var(--pus-border-strong);background-image:repeating-linear-gradient(45deg, transparent, transparent 4px, var(--pus-border) 4px, var(--pus-border) 6px)}
+  .dag-program{display:flex;gap:24px;align-items:flex-start;margin-bottom:24px}
+  .dag-program__title{margin:0;min-width:8em;font-size:1em;color:var(--pus-text)}
+  .dag-layer{display:flex;flex-direction:column;gap:12px}
+  .dag-node{border:2px solid;border-radius:6px;display:block;padding:4px 10px;color:var(--pus-text);text-decoration:none;background:var(--pus-surface)}
+  .dag-node--held{border-style:dashed;background-image:repeating-linear-gradient(45deg, transparent, transparent 4px, var(--pus-border) 4px, var(--pus-border) 6px)}
+  .dag-node--program-held{border-style:dashed;border-color:var(--pus-border-strong);opacity:0.7}
+  .dag-blockers{color:var(--pus-text-muted);font-size:0.85em;margin:2px 0 0}
+  .dag-empty{color:var(--pus-text-dim)}
+</style>
+<section id="dag" class="dag">
+  <h2 class="dag__title">Program DAG</h2>
+  <ul class="dag-legend">
+    {% for cls in legend %}
+    <li>
+      <span class="dag-legend__swatch{% if cls.held %} dag-legend__swatch--held{% endif %}"
+            style="background:{{ cls.hue }}"></span>
+      {{ cls["class"] }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% for program in programs %}
+  <div class="dag-program" data-program="{{ program.program_id }}"><h3 class="dag-program__title">{{ program.program_id }}</h3>{% if program.acceptance_lights %}<ul class="dag-acceptance" data-acceptance="{{ program.program_id }}" style="list-style:none;padding:0;margin:0">{% for light in program.acceptance_lights %}<li class="dag-light" data-use-case="{{ light.use_case_id }}" data-light="{{ light.state }}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ light.hue }}"></span> {{ light.use_case_id }}: {{ light.state }}</li>{% endfor %}</ul>{% endif %}
+    {% for layer in program.layers %}
+    <div class="dag-layer">
+      {% for node in layer %}
+      <div class="dag-cell">
+        <a class="dag-node{% if node.held %} dag-node--held{% endif %}{% if node.program_held %} dag-node--program-held{% endif %}"
+           data-status="{% if node.program_held %}held{% else %}{{ node.status_class }}{% endif %}"{% if node.program_held %} data-hold="{{ node.hold_label }}"{% endif %}
+           style="border-color:{% if node.program_held %}var(--pus-border-strong){% else %}{{ node.hue }}{% endif %}"
+           href="/ui/dag/node/{{ node.issue_id }}"{% if node.need and not node.program_held %} title="{{ node.need }}"{% endif %}>{{ node.issue_id }} — {% if node.program_held %}{{ node.hold_label }}{% else %}{{ (node.need or 'backlog') | short_task }}{% endif %}</a>
+        {% if node.status_age %}<span class="dag-node__age">{{ node.status_age }}</span>{% endif %}
+        {% if node.blockers %}
+        <p class="dag-blockers">blocked by: {{ node.blockers|join(', ') }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% if not programs %}<p class="dag-empty">No program DAG yet.</p>{% endif %}
+</section>
+{% endblock %}

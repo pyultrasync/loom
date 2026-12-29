@@ -1,0 +1,24 @@
+:root {
+  --bg: #0e0f13;
+  --surface: #171922;
+  --surface-2: #1f222e;
+  --text: #e6e8ef;
+  --text-dim: #9aa0b4;
+  --accent: #5b8cff;              /* the one "needs me" / primary accent (§3) */
+  --status-transient: #e0b341;
+  --status-resource: #d9704a;
+  --status-environment: #b06ad6;
+  --status-work: #4ab0a0;
+  --radius: 10px;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef0f6;
+    --text: #171922; --text-dim: #5b6072;
+  }
+}
+[data-theme="light"] {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef0f6;
+  --text: #171922; --text-dim: #5b6072;
+}

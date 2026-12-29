@@ -1,0 +1,66 @@
+# loom runtime catalog (B3) — the machine-readable service/observability manifest.
+# Doctor: scripts/catalog-doctor.sh (ported from the predecessor per port-don't-import).
+# Registration rule: any PR adding a service/dashboard/log/resource
+# registers it here in the same PR. `optional: true` = healthy-when-deployed
+# (warn, not fail, when absent — loom has no daemonized services until B32).
+
+services:
+  loom-server:
+    kind: process
+    label: com.loom.server   # launchd job name (deploy/launchd/com.loom.server.plist); doctor drift-matches loaded com.loom* jobs against this
+    start: "uv run uvicorn --factory loom.server.app:app_from_config --host 127.0.0.1 --port 5757"  # port = config.loom_port; MUST equal the OAuth callback port below
+    optional: true   # daemonization + liveness arrive with B32
+    plist: deploy/launchd/com.loom.server.plist   # launchd job template (deploy/launchd/); operator-installed, not run in CI
+    logs: ["logs/loom-server.log", "logs/loom-server.err", "logs/loom-server.log.1", "logs/loom-server.err.1"]   # StandardOut/ErrorPath + the watchdog's truncate-rotation artifacts (loom.liveness.rotate_log writes <path>.1)
+    health:
+      - {type: http, target: "http://localhost:5757/healthz", expect: 200}
+      - {type: launchctl, target: com.loom.server}   # launchd Label loaded (doctor: target in `launchctl list`)
+      - {type: heartbeat, target: "work/state/liveness/server", max_age_sec: 90}   # lifespan 30s beat; stale past ~3 misses (loom.liveness.STALE_THRESHOLD_SEC)
+    notes: FastAPI composition root — auth, runs API, webhooks, UI, reconciler loop
+
+  loom-watchdog:
+    kind: scheduled
+    label: com.loom.watchdog   # launchd job (deploy/launchd/com.loom.watchdog.plist); StartInterval 300 — kickstarts com.loom.server on a stale+idle beat; stale+active is logged, never killed (safe-restart)
+    optional: true   # operator-installed launchd artifact; no daemonized job runs in the repo/CI
+    plist: deploy/launchd/com.loom.watchdog.plist   # scheduled launchd job template (deploy/launchd/); operator-installed
+    logs: ["logs/loom-watchdog.log"]   # StandardOut+ErrorPath both -> loom-watchdog.log; NOT truncate-rotated (only the supervised server logs are, per scripts/loom-watchdog.sh)
+    health:
+      - {type: launchctl, target: com.loom.watchdog}   # scheduled job loaded (doctor: target in `launchctl list`)
+      - {type: heartbeat, target: "work/state/liveness/server", max_age_sec: 900}   # the watchdog exists to keep this beat within WATCHDOG_STALE_SEC (default 900); a server beat stale past that window means the watchdog itself is failing
+    notes: 5-min watchdog — delegates the stale/active/fresh verdict to loom.liveness.decide; truncate-rotates logs/loom-server.{log,err} over 50MB
+
+external:
+  plane-ce:
+    kind: docker-compose
+    home: deploy/plane
+    health:
+      - {type: http, target: "http://localhost:8091/", expect: 200}
+    notes: work-state backbone, version pinned; approval = Plane state transition
+
+observability:
+  ledgers: ["work/state/events.jsonl", "work/state/events-archive.jsonl", "work/state/probe_ledger.jsonl"]   # events-archive: B34 GC move-never-drop target (created on first prune); probe_ledger.jsonl: B59 rerun-watchdog attempt ledger (loom.rerun_bindings), proofs -> work/state/integration/
+  logs: ["logs/loom-server.log", "logs/loom-server.err", "logs/loom-watchdog.log"]   # launchd StandardOut/StandardErrorPath; loom-watchdog.log = com.loom.watchdog output (deploy/launchd/com.loom.watchdog.plist); *.log is gitignored
+  databases: ["loom.db (DATABASE_URL)", "work/state/checkpoints.sqlite (GRAPH_CHECKPOINT_PATH)", "work/state/checkpoints-archive.sqlite (B34 GC archive)"]
+  ui: ["http://localhost:5757/runs", "http://localhost:5757/ui/", "http://localhost:5757/ui/failures", "http://localhost:5757/ui/settings", "http://localhost:5757/ui/catalog"]
+
+# Endpoints registered INSIDE external services — invisible to any config we own,
+# so they drift silently (2026-08-02: OAuth callback said 5757 while we served
+# 8899; the Plane webhook still targeted a retired capture catcher). Record them
+# here; the doctor asserts port coherence with the served port.
+external_registrations:
+  github-oauth-callback:
+    where: "GitHub OAuth app (github.com/settings/developers)"
+    registered: "http://localhost:5757/auth/callback"
+    must_match: loom-server port
+  plane-webhook:
+    where: "Plane workspace settings -> webhooks (localhost:8091)"
+    registered: "http://host.docker.internal:5757/webhooks/plane"
+    must_match: "loom-server /webhooks/plane route; webhook secret_key = PLANE_WEBHOOK_SECRET"
+    # 2026-08-20: re-pointed + reactivated (Plane had auto-disabled the row while the
+    # URL was dead); delivery verified end-to-end (issue.updated -> loom webhook_events).
+
+resources:
+  workspace_root: "~/loom (LOOM_HOME) — mirrors/<user>/, work/<user>/<run>/"
+  secrets: ".env (gitignored; PLANE_API_TOKEN, GITHUB_CLIENT_ID/SECRET, LOOM_SECRET_KEY, PLANE_WEBHOOK_SECRET)"
+  plan_config: "plan-config.yaml (repo root) — config-first planning answers (PROGRAM-PLANNER-SPEC §6.3); typed loader loom.plan.config.load_plan_config"
+  self_deploy_state: "work/state/self-deploy-bad-shas (verify-timeout sha memory; append-only <sha>TAB<ts>; fix-forward-only exit) + work/state/self-deploy-restart-pending (owed guarded-restart flag) — loom.liveness.self_deploy_check/head_is_bad (failure-aware self-deploy)"

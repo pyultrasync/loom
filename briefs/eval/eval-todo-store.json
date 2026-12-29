@@ -1,0 +1,37 @@
+{
+  "goal": "Build a small stdlib Python library `todo_store` (add/list/complete items persisted to a JSON file path passed by the caller) with a pytest suite, in a sandbox repo.",
+  "constraints": [
+    "Python standard library only",
+    "Hermetic tests using tmp paths",
+    "One module plus one test file"
+  ],
+  "use_cases": [
+    {
+      "id": "uc-todo-add-list",
+      "actor": "user",
+      "scenario": "adds two items, then lists",
+      "expected_outcome": "list returns both items in insertion order"
+    },
+    {
+      "id": "uc-todo-complete",
+      "actor": "user",
+      "scenario": "completes an item, then lists",
+      "expected_outcome": "the completed item is shown as done"
+    },
+    {
+      "id": "uc-todo-missing-file",
+      "actor": "user",
+      "scenario": "opens a store at a non-existent path",
+      "expected_outcome": "an empty store is returned and no exception is raised"
+    }
+  ],
+  "config_answers": {
+    "program": "eval-todo-store",
+    "risk_tier": "low",
+    "paid_models": "subscription-cli"
+  },
+  "library_deliverable": true,
+  "operator_notes": [
+    "evaluation program; see docs/EVALUATION.md"
+  ]
+}

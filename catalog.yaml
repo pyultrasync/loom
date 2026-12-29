@@ -1,0 +1,84 @@
+# loom runtime catalog (B3) — the machine-readable service/observability manifest.
+# Doctor: scripts/catalog-doctor.sh (ported from the predecessor per port-don't-import).
+# Registration rule: any PR adding a service/dashboard/log/resource
+# registers it here in the same PR. `optional: true` = healthy-when-deployed
+# (warn, not fail, when absent — loom has no daemonized services until B32).
+
+services:
+  loom-server:
+    kind: process
+    label: com.loom.server   # launchd job name (deploy/launchd/com.loom.server.plist); doctor drift-matches loaded com.loom* jobs against this
+    start: "uv run uvicorn --factory loom.server.app:app_from_config --host 127.0.0.1 --port 5757"  # port = config.loom_port; MUST equal the OAuth callback port below
+    optional: true   # daemonization + liveness arrive with B32
+    plist: deploy/launchd/com.loom.server.plist   # launchd job template (deploy/launchd/); operator-installed, not run in CI
+    logs: ["logs/loom-server.log", "logs/loom-server.err", "logs/loom-server.log.1", "logs/loom-server.err.1"]   # StandardOut/ErrorPath + the watchdog's truncate-rotation artifacts (loom.liveness.rotate_log writes <path>.1)
+    health:
+      - {type: http, target: "http://localhost:5757/healthz", expect: 200}
+      - {type: launchctl, target: com.loom.server}   # launchd Label loaded (doctor: target in `launchctl list`)
+      - {type: heartbeat, target: "work/state/liveness/server", max_age_sec: 90}   # lifespan 30s beat; stale past ~3 misses (loom.liveness.STALE_THRESHOLD_SEC)
+    notes: FastAPI composition root — auth, runs API, webhooks, UI, reconciler loop
+
+  loom-watchdog:
+    kind: scheduled
+    label: com.loom.watchdog   # launchd job (deploy/launchd/com.loom.watchdog.plist); StartInterval 300 — kickstarts com.loom.server on a stale+idle beat; stale+active is logged, never killed (safe-restart)
+    optional: true   # operator-installed launchd artifact; no daemonized job runs in the repo/CI
+    plist: deploy/launchd/com.loom.watchdog.plist   # scheduled launchd job template (deploy/launchd/); operator-installed
+    logs: ["logs/loom-watchdog.log"]   # StandardOut+ErrorPath both -> loom-watchdog.log; NOT truncate-rotated (only the supervised server logs are, per scripts/loom-watchdog.sh)
+    health:
+      - {type: launchctl, target: com.loom.watchdog}   # scheduled job loaded (doctor: target in `launchctl list`)
+      - {type: heartbeat, target: "work/state/liveness/server", max_age_sec: 900}   # the watchdog exists to keep this beat within WATCHDOG_STALE_SEC (default 900); a server beat stale past that window means the watchdog itself is failing
+    notes: 5-min watchdog — delegates the stale/active/fresh verdict to loom.liveness.decide; truncate-rotates logs/loom-server.{log,err} over 50MB
+
+external:
+  plane-ce:
+    kind: docker-compose
+    home: deploy/plane
+    health:
+      - {type: http, target: "http://localhost:8091/", expect: 200}
+    optional: true   # BOARD_BACKEND=plane only; BOARD_BACKEND=local (loom's own database) needs no Plane install
+    notes: one work-state board option (BOARD_BACKEND=plane), version pinned; the configured board (local or Plane) owns work state and records ship approval
+
+observability:
+  ledgers: ["work/state/events.jsonl", "work/state/events-archive.jsonl", "work/state/probe_ledger.jsonl", "work/state/completion_attempts/", "work/state/drift_lessons.jsonl", "work/state/surfaced_switch_decisions.json"]   # events-archive: B34 GC move-never-drop target (created on first prune); probe_ledger.jsonl: B59 rerun-watchdog attempt ledger (loom.rerun_bindings), proofs -> work/state/integration/; completion_attempts/<program>.json: durable one-attempt marker for COMPLETION_BATTERY_ON_IDLE (loom.programs.completion_on_idle), completion_attempts/<program>.red-recheck.json: RED_HOLD_RECHECK_ON_MAIN_MOVE checked-commit record (loom.plan.idle_advance._recheck_red_hold); drift_lessons.jsonl: always-on producer (loom.plan.drift_lessons.record_drift_lesson), read by run_planning; surfaced_switch_decisions.json: DORMANT_SWITCH_DECISIONS surface-once record (loom.switch_decisions, written at server start)
+  logs: ["logs/loom-server.log", "logs/loom-server.err", "logs/loom-watchdog.log"]   # launchd StandardOut/StandardErrorPath; loom-watchdog.log = com.loom.watchdog output (deploy/launchd/com.loom.watchdog.plist); *.log is gitignored
+  databases: ["loom.db (DATABASE_URL)", "work/state/checkpoints.sqlite (GRAPH_CHECKPOINT_PATH)", "work/state/checkpoints-archive.sqlite (B34 GC archive)"]
+  ui: ["http://localhost:5757/runs", "http://localhost:5757/ui/", "http://localhost:5757/ui/failures", "http://localhost:5757/ui/settings", "http://localhost:5757/ui/catalog", "http://localhost:5757/ui/submissions"]
+
+# Endpoints registered INSIDE external services — invisible to any config we own,
+# so they drift silently (2026-08-02: OAuth callback said 5757 while we served
+# 8899; the Plane webhook still targeted a retired capture catcher). Record them
+# here; the doctor asserts port coherence with the served port.
+external_registrations:
+  github-oauth-callback:
+    where: "GitHub OAuth app (github.com/settings/developers)"
+    registered: "http://localhost:5757/auth/callback"
+    must_match: loom-server port
+  plane-webhook:
+    where: "Plane workspace settings -> webhooks (localhost:8091)"
+    registered: "http://host.docker.internal:5757/webhooks/plane"
+    must_match: "loom-server /webhooks/plane route; webhook secret_key = PLANE_WEBHOOK_SECRET"
+    # 2026-08-20: re-pointed + reactivated (Plane had auto-disabled the row while the
+    # URL was dead); delivery verified end-to-end (issue.updated -> loom webhook_events).
+
+artifacts:
+  agent-sandbox-image:
+    image: "loom-agent-sandbox:latest"   # MUST equal loom/config.py agent_sandbox_image default (AGENT_SANDBOX_IMAGE); locked by tests/test_agent_sandbox_image.py
+    build_definition: deploy/agent-sandbox/Dockerfile   # digest-pinned base + exact Claude Code version; auto-update and telemetry off
+    build: "docker build -t loom-agent-sandbox:latest -f deploy/agent-sandbox/Dockerfile deploy/agent-sandbox"   # run from repo root; podman build takes the same flags
+    notes: "container image AGENT_SANDBOX runs the agent CLI (and sandboxed check commands) in; operator-built locally, never pushed"
+  agent-sandbox-egress-proxy:
+    module: loom.egress_proxy   # stdlib-only CONNECT/absolute-URI proxy; allow list fixed in code (ALLOWED_HOSTS); locked by tests/test_egress_proxy.py
+    command: "uv run python -m loom.egress_proxy serve --listen 127.0.0.1:3128"   # port MUST match AGENT_SANDBOX_PROXY (default http://host.docker.internal:3128); no args = usage + exit 2, never serves
+    proxy_setting: AGENT_SANDBOX_PROXY
+    allowed_hosts: [api.anthropic.com, platform.claude.com, claude.ai, pypi.org, files.pythonhosted.org, registry.npmjs.org]   # exact, case-insensitive; CONNECT :443 and plain HTTP :80 only; no code host, no subdomains
+    doctor: "uv run python -m loom.liveness doctor"   # line agent-sandbox-egress-proxy: [OK] only when the proxy answers and refuses CONNECT github.com:443 with 403
+    notes: "operator-started on the host; not a launchd service; doctor only reports, never starts it"
+
+resources:
+  workspace_root: "~/loom (LOOM_HOME) — mirrors/<user>/, work/<user>/<run>/"
+  secrets: ".env (gitignored; PLANE_API_TOKEN, GITHUB_CLIENT_ID/SECRET, LOOM_SECRET_KEY, PLANE_WEBHOOK_SECRET)"
+  plan_config: "plan-config.yaml (repo root) — config-first planning answers (PROGRAM-PLANNER-SPEC §6.3); typed loader loom.plan.config.load_plan_config"
+  planner_repo_constraints: "work/state/repo_constraints.json (owner hand-edited, local state, not git-tracked) — JSON object {registered repo id: [constraint, ...]}; read by loom.plan.repo_constraints.default_repo_constraints when PLANNER_REPO_CONSTRAINTS is on"
+  self_deploy_state: "work/state/self-deploy-bad-shas (verify-timeout sha memory; append-only <sha>TAB<ts>; fix-forward-only exit) + work/state/self-deploy-restart-pending (owed guarded-restart flag) — loom.liveness.self_deploy_check/head_is_bad (failure-aware self-deploy)"
+  eval_rounds: "work/state/eval-rounds/r<N>/ — round copies of the evaluation briefs plus manifest.json (program, final state, start and end time); written by python -m loom.eval_round, and record.md, written by python -m loom.plan round-record; local state, not git-tracked"
+  deploy_verify_state: "work/state/pending-deploy.json (B33 pending-deploy record {deployed_sha, predecessor_sha, verify_by, status}; resolved OUT-OF-PROCESS) — loom.deploy_verify.resolve_pending_deploy (healthy -> verified; deadline elapsed -> restore predecessor + rolled-back + bad-sha)"

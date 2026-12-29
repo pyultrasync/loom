@@ -1,0 +1,39 @@
+[
+  {
+    "label": "issue-relations blocked_by list",
+    "path": "/projects/5dc5ad4f-66d5-4ed4-81d3-69da672b07b2/issues/351b4086-08b7-47fc-8058-1bf21667eadd/issue-relations/",
+    "payload": {
+      "relation_type": "blocked_by",
+      "issues": [
+        "6cc1970b-80f2-4b61-9923-016907636cc0"
+      ]
+    },
+    "status": 404,
+    "body": "{\"error\": \"Page not found.\"}"
+  },
+  {
+    "label": "relations related_issue",
+    "path": "/projects/5dc5ad4f-66d5-4ed4-81d3-69da672b07b2/issues/351b4086-08b7-47fc-8058-1bf21667eadd/relations/",
+    "payload": {
+      "relation_type": "blocked_by",
+      "related_issue": "6cc1970b-80f2-4b61-9923-016907636cc0"
+    },
+    "status": 404,
+    "body": "{\"error\": \"Page not found.\"}"
+  },
+  {
+    "label": "link module style",
+    "path": "/projects/5dc5ad4f-66d5-4ed4-81d3-69da672b07b2/issues/351b4086-08b7-47fc-8058-1bf21667eadd/issue-links/",
+    "payload": {
+      "url": "x",
+      "title": "t"
+    },
+    "status": 404,
+    "body": "{\"error\": \"Page not found.\"}"
+  },
+  {
+    "label": "GET issue-relations",
+    "status": 404,
+    "body": "{\"error\": \"Page not found.\"}"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "_capture_note": "CAPTURED live from pinned Plane CE v1.4.0 on 2026-08-02. The signature is HMAC-SHA256(secret, raw_body) hex over the EXACT raw_body string; tests re-sign raw_body with a TEST secret \u2014 the recorded signature documents format only (the real secret is not derivable from it and lives only in .env).",
+  "headers": {
+    "User-Agent": "curl/8.7.1",
+    "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "raw_body": "ping"
+}

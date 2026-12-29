@@ -1,0 +1,56 @@
+<section id="failure-ledger" class="failure-ledger">
+  <h2 class="failure-ledger__title">Failure ledger</h2>
+  {% if malformed %}
+  <p class="failure-ledger__malformed">{{ malformed }} malformed line(s) skipped</p>
+  {% endif %}
+  {% if not entries %}
+  <p class="failure-ledger__empty">No failures recorded.</p>
+  {% else %}
+  {% set live = entries | rejectattr('kind', 'equalto', 'historical') | list %}
+  {% set historical = entries | selectattr('kind', 'equalto', 'historical') | list %}
+  <div class="failure-ledger__group failure-ledger__group--live" data-group="live">
+    <h3 class="failure-ledger__group-title">Live failures</h3>
+    {% if live %}
+    <ul class="failure-ledger__list">
+      {% for e in live %}
+      <li class="failure-ledger__item" data-run="{{ e.run_id }}" data-class="{{ e.failure_class }}">
+        <span class="failure-ledger__ts">{{ e.ts }}</span>
+        <a class="failure-ledger__run" href="/ui/#run-{{ e.run_id }}">{{ e.run_id }}</a>
+        <span class="failure-ledger__plan">{{ e.plan_slug }}</span>
+        <span class="failure-ledger__chip" style="color: var(--status-{{ e.failure_class }})">{{ e.failure_class }}</span>
+        <span class="failure-ledger__detail">{{ e.detail }}</span>
+        <span class="failure-ledger__stage">stage: {{ e.stage or "—" }}</span>
+        <span class="failure-ledger__provisioning">provisioning: {{ e.provisioning or "—" }}</span>
+        <span class="failure-ledger__rule">rule: {{ e.classifying_rule or "—" }}</span>
+        {% if e.error_truncated %}<span class="failure-ledger__truncated">truncated</span>{% endif %}
+        <pre class="failure-ledger__tail">{{ e.error_tail or "—" }}</pre>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="failure-ledger__empty">No live failures.</p>
+    {% endif %}
+  </div>
+  <details class="failure-ledger__group failure-ledger__group--historical" data-group="historical">
+    <summary class="failure-ledger__group-title">Historical ({{ historical | length }})</summary>
+    {% if historical %}
+    <ul class="failure-ledger__list">
+      {% for e in historical %}
+      <li class="failure-ledger__item" data-run="{{ e.run_id }}" data-class="{{ e.failure_class }}">
+        <span class="failure-ledger__ts">{{ e.ts }}</span>
+        <a class="failure-ledger__run" href="/ui/#run-{{ e.run_id }}">{{ e.run_id }}</a>
+        <span class="failure-ledger__plan">{{ e.plan_slug }}</span>
+        <span class="failure-ledger__chip" style="color: var(--status-{{ e.failure_class }})">{{ e.failure_class }}</span>
+        <span class="failure-ledger__detail">{{ e.detail }}</span>
+        <span class="failure-ledger__stage">stage: {{ e.stage or "—" }}</span>
+        <span class="failure-ledger__provisioning">provisioning: {{ e.provisioning or "—" }}</span>
+        <span class="failure-ledger__rule">rule: {{ e.classifying_rule or "—" }}</span>
+        {% if e.error_truncated %}<span class="failure-ledger__truncated">truncated</span>{% endif %}
+        <pre class="failure-ledger__tail">{{ e.error_tail or "—" }}</pre>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </details>
+  {% endif %}
+</section>

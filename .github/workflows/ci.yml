@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Frozen sync (lockfile honesty)
+        run: uv sync --frozen
+      - name: Ruff
+        run: uv run ruff check .
+      - name: Hermetic unit suite
+        run: uv run pytest -q -m "unit and not slow"
+      - name: Slow tier
+        run: |
+          set +e
+          uv run pytest -q -m "unit and slow"
+          rc=$?
+          if [ "$rc" -eq 5 ]; then echo "slow tier: no tests marked slow yet"; exit 0; fi
+          exit "$rc"
+      - name: No-arg main() check (CI-only whole-tree walk)
+        run: uv run python scripts/noarg_main_check.py

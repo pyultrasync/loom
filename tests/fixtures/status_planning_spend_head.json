@@ -1,0 +1,4 @@
+{
+  "no_brief": "node=i1 run=done verdict=done battery=missing(no-program-source) proof=absent\ntokens_per_shipped_pr=500 node_run_output_tokens=500 shipped_prs=1 (planning spend not included)",
+  "brief_no_planning_rows": "node=i2 run=done verdict=done battery=missing(no-battery-result) proof=absent\ntokens_per_shipped_pr=500 node_run_output_tokens=500 shipped_prs=1 (planning spend not included)"
+}

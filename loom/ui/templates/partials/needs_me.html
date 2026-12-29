@@ -1,0 +1,17 @@
+<section id="needs-me" class="needs-me">
+  <h2 class="needs-me__title">What needs me</h2>
+  {% if runs %}
+  <ul class="needs-me__list">
+    {% for run in runs %}
+    <li class="needs-me__item" data-run="{{ run.run_id }}" data-status="{{ run.status }}">
+      <span class="needs-me__id">{{ run.run_id }}</span>
+      <span class="needs-me__status status--{{ run.status }}">{{ run.status }}</span>
+      <span class="needs-me__light light--{{ run.light_id }}" data-light="{{ run.light }}" aria-label="run light: {{ run.light }}">{{ run.light }}</span>
+      <span class="needs-me__need">{{ run.need }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="needs-me__empty">Nothing needs you right now.</p>
+  {% endif %}
+</section>

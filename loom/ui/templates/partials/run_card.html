@@ -1,0 +1,6 @@
+<article id="run-{{ run_id }}" class="run-card" data-status="{{ status }}">
+  <span class="run-card__id">{{ run_id }}</span>
+  <span class="run-card__status status--{{ status }}">{{ status }}</span>
+  <span class="run-card__light light--{{ light_id }}" data-light="{{ light }}" aria-label="run light: {{ light }}">{{ light }}</span>
+  <p class="run-card__need"{% if need %} title="{{ need }}"{% endif %}>{{ need | short_task }}</p>
+</article>

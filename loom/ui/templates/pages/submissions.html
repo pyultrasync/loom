@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}submissions{% endblock %}
+{% block content %}
+<section id="submit-brief">
+  <h2>Submit a program brief</h2>
+  {% if error %}<p id="submission-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ action }}">
+    <label for="brief">Program brief as JSON, the same document <code>loom.plan run --brief</code> reads. Submitting starts planning.</label>
+    <textarea id="brief" class="submissions__brief" name="brief" rows="16" spellcheck="false" required>{{ draft }}</textarea>
+    <button type="submit">Submit brief</button>
+  </form>
+</section>
+<section id="submissions">
+  <h2>Submissions</h2>
+  {% for s in submissions %}
+  <article data-submission="{{ s.submission_id }}" data-status="{{ s.status }}">
+    <h3>{{ s.program }}</h3>
+    <p>{{ s.goal }}</p>
+    <p>Status: {{ s.status }} ({{ s.age }})</p>
+    {% if s.reason %}<pre class="submissions__reason">{{ s.reason }}</pre>{% endif %}
+    {% if s.program_id %}<p><a href="/ui/programs/{{ s.program_id | urlencode }}">open program</a></p>{% endif %}
+  </article>
+  {% else %}
+  <p>No submissions yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

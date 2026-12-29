@@ -1,0 +1,68 @@
+{
+  "_source": "real `pytest -p no:cacheprovider <argv>` runs (pytest 9.1.1), stdout+stderr as run_declared_command joins them",
+  "samples": [
+    {
+      "argv": [
+        "pytest",
+        "tests/test_x.py::test_bad"
+      ],
+      "exit_code": 1,
+      "expected_class": "test_failed",
+      "name": "test_failed",
+      "output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0\nrootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\nplugins: xdist-3.8.0, timeout-2.4.0, langsmith-0.10.15, anyio-4.14.2\ncollected 1 item\n\ntests/test_x.py F                                                        [100%]\n\n=================================== FAILURES ===================================\n___________________________________ test_bad ___________________________________\n\n    def test_bad():\n>       assert 1 == 2\nE       assert 1 == 2\n\ntests/test_x.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_x.py::test_bad - assert 1 == 2\n============================== 1 failed in 0.07s ===============================\n"
+    },
+    {
+      "argv": [
+        "pytest",
+        "tests/test_x.py::test_nope"
+      ],
+      "exit_code": 4,
+      "expected_class": "selected_test_missing",
+      "name": "missing_node_id",
+      "output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0\nrootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\nplugins: xdist-3.8.0, timeout-2.4.0, langsmith-0.10.15, anyio-4.14.2\ncollected 0 items\n\n============================ no tests ran in 0.01s =============================\nERROR: not found: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_/tests/test_x.py::test_nope\n(no match in any of [<Module test_x.py>])\n\n"
+    },
+    {
+      "argv": [
+        "pytest",
+        "tests/test_missing.py"
+      ],
+      "exit_code": 4,
+      "expected_class": "selected_test_missing",
+      "name": "missing_file",
+      "output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0\nrootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\nplugins: xdist-3.8.0, timeout-2.4.0, langsmith-0.10.15, anyio-4.14.2\ncollected 0 items\n\n============================ no tests ran in 0.01s =============================\nERROR: file or directory not found: tests/test_missing.py\n\n"
+    },
+    {
+      "argv": [
+        "pytest",
+        "tests/test_empty.py"
+      ],
+      "exit_code": 5,
+      "expected_class": "no_tests_collected",
+      "name": "empty_collection",
+      "output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0\nrootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\nplugins: xdist-3.8.0, timeout-2.4.0, langsmith-0.10.15, anyio-4.14.2\ncollected 0 items\n\n============================ no tests ran in 0.01s =============================\n"
+    },
+    {
+      "argv": [
+        "pytest",
+        "tests/test_x.py",
+        "-k",
+        "zzz"
+      ],
+      "exit_code": 5,
+      "expected_class": "no_tests_collected",
+      "name": "all_deselected",
+      "output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0\nrootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\nplugins: xdist-3.8.0, timeout-2.4.0, langsmith-0.10.15, anyio-4.14.2\ncollected 2 items / 2 deselected / 0 selected\n\n============================ 2 deselected in 0.01s =============================\n"
+    },
+    {
+      "argv": [
+        "pytest",
+        "--bogus-flag",
+        "tests/test_x.py"
+      ],
+      "exit_code": 4,
+      "expected_class": "unclassified",
+      "name": "usage_error",
+      "output": "ERROR: usage: pytest [options] [file_or_dir] [file_or_dir] [...]\npytest: error: unrecognized arguments: --bogus-flag\n  inifile: None\n  rootdir: /private/var/folders/_6/fq20knlj1h93mtb8zfx0lc3w0000gn/T/cap-ry_8jue_\n\n"
+    }
+  ]
+}

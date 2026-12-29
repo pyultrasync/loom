@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}settings{% endblock %}
+{% block content %}
+<section id="settings" class="settings">
+  <h2 class="settings__title">Configuration</h2>
+  {% if missing %}
+  <p class="settings__missing">registry missing</p>
+  {% else %}
+  <table class="settings__table">
+    <thead>
+      <tr>
+        <th>name</th><th>purpose</th><th>type</th>
+        <th>default</th><th>value</th><th>restart</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr data-knob="{{ r.name }}">
+        <td class="settings__name">{{ r.name }}</td>
+        <td>{{ r.purpose }}</td>
+        <td>{{ r.type }}</td>
+        <td>{{ r.default }}</td>
+        <td class="settings__value">{{ r.value }}</td>
+        <td>{{ r.restart_scope }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

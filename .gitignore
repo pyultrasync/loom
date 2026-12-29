@@ -1,0 +1,39 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# node
+node_modules/
+dist/
+# env & secrets — never committed
+.env
+.env.*
+!.env.example
+# state & logs
+state/
+*.log
+# os
+.DS_Store
+
+# plane local deployment secrets
+deploy/plane/plane.env
+
+# local sqlite state
+*.db
+*.db-shm
+*.db-wal
+logs/
+
+# battery runtime ledger (record_red_status append; never committed)
+battery/*/red_status.jsonl
+
+# Per-run PM/planner capture dumps written into briefs/ beside the authored program
+# briefs. They have no reader in either repo and accumulate on every run (50 files by
+# 2026-09-29, one arriving mid-review). Ignored for hygiene only: this changes NOTHING
+# about the orchestrator's source-refresh guard, which already exempts untracked files
+# and is disabled by TRACKED changes alone.
+briefs/*.pmresponse.json
+briefs/*.contract.out.json
+briefs/*.contract.json

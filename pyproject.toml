@@ -1,0 +1,53 @@
+[project]
+name = "loom"
+version = "0.1.0"
+description = "Multi-user multi-agent delivery orchestrator — worktree execution, Plane work-state backbone, Claude Code CLI substrate"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "langgraph>=0.2.60",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "pydantic>=2.9",
+    "python-dotenv>=1.0",
+    "fastapi>=0.136.3",
+    "uvicorn[standard]>=0.49.0",
+    "httpx>=0.28.1",
+    "sqlmodel>=0.0.22",
+    "authlib>=1.3",
+    "cryptography>=43.0",
+    "jinja2>=3.1.6",
+    "datastar-py>=1.0.2",
+    "pytest-xdist>=3.8.0",
+    "mcp>=2.3.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-timeout>=2.3",
+    "pyyaml>=6.0.3",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: fast, hermetic unit tests (no network, no live Plane)",
+    "integration: needs the live local Plane instance",
+    "slow: slow-tier test (builds git repos, spawns subprocesses or boots the app); excluded by default addopts, run by CI's slow-tier step",
+]
+timeout = 60
+timeout_method = "thread"
+addopts = "-n 4 --dist loadfile -m 'not slow'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["loom"]

@@ -1,0 +1,5 @@
+{
+  "source": ".venv/bin/pytest -q -m unit -k <selector> --collect-only tests/test_liveness.py (loom checkout, addopts -n 4 active)",
+  "empty": {"selector": "zzz_no_such_pinned_name", "exit_code": 5, "output": "\nno tests collected (46 deselected) in 0.14s\n"},
+  "collected": {"selector": "decide", "exit_code": 0, "output": "tests/test_liveness.py::test_main_decide_missing_beat_active_logs_only\n\n13/46 tests collected (33 deselected) in 0.13s\n"}
+}

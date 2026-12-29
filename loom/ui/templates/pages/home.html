@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}what needs me{% endblock %}
+{% block content %}
+{{ needs_me | safe }}
+<section id="runs" class="runs">
+  <h2 class="runs__title">All runs</h2>
+  {{ runs_list | safe }}
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+  [OK] demo-server: http http://localhost:9/healthz code=200
+  [WARN] demo-server: launchctl com.demo.server
+  [FAIL] demo-db: http http://localhost:9/ Connection refused
+  [OK] oauth-callback: port-coherence http://localhost:9/cb vs http://localhost:9/healthz
+  [WARN] external registration demo-oauth: STALE — repoint me
+catalog-doctor: 1 problem(s)
