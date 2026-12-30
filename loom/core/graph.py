@@ -85,6 +85,7 @@ from loom.core.dep_guard import (
 from loom.core.events import (
     MERGE_POLICY_HOLD_KIND,
     EventLedger,
+    event_agent_permission_refused,
     event_build_selector_collect_empty,
     event_build_selector_collect_exhausted,
     event_build_selector_collect_passed,
@@ -2170,6 +2171,31 @@ def _unchanged_workspace_decision(deps: GraphDeps, state: RunState, workspace: W
     return decision, absent, logs
 
 
+def _stop_on_permission_refusal(deps: GraphDeps, state: RunState, slug: str,
+                                denials: list[dict[str, Any]]) -> None:
+    """Hold the run: Claude Code refused the building agent's tools and nothing was built.
+    A setup problem (environment class), so no failure record and no dropped plan."""
+    ref = state["plane_refs"][slug]
+    mode = config().agent_permission_mode
+    tools = sorted({d["tool_name"] for d in denials})
+    message = (
+        f"Claude Code refused the building agent permission to use {', '.join(tools)}, and "
+        f"nothing was built. AGENT_PERMISSION_MODE is {mode or 'not set'}. Set it in .env to a "
+        "permission mode that allows these tools, or allow them in your own Claude Code "
+        "settings. Restart the loom server if it is running, then continue this run with: "
+        f"uv run python -m loom.core.graph_main --resume {state['run_id']}")
+    if deps.ledger is not None:
+        deps.ledger.append(kind=event_agent_permission_refused, run_id=state["run_id"],
+                           plan_slug=slug,
+                           detail={"failure_class": "environment", "refused_tools": tools,
+                                   "permission_mode": mode, "message": message})
+    _pl_transition(deps, ref["project_id"], ref["issue_id"], "Implementing", "Blocked")
+    deps.plane.create_comment(ref["project_id"], ref["issue_id"], f"<p>{escape(message)}</p>")
+    raise ResourceUnavailableError("agent-permission", message, pending_gate={
+        "kind": event_agent_permission_refused, "failure_class": "environment",
+        "message": message})
+
+
 def _wave_execute(deps: GraphDeps, state: RunState) -> dict[str, Any]:
     """Per plan: workspace lease + implementer via run_agent; Planned →
     Implementing before the agent starts."""
@@ -2223,6 +2249,9 @@ def _wave_execute(deps: GraphDeps, state: RunState) -> dict[str, Any]:
             model=config().implementer_model, role="implementer")
         results[slug] = {"text": result.text, "is_error": result.is_error}
         logs += _revert_forbidden(deps, ws, plan, slug, ref)
+        denials = result.raw.get("permission_denials")
+        if denials and not deps.workspace_changed(str(ws.path), base_shas[slug]):
+            _stop_on_permission_refusal(deps, state, slug, denials)
         if config().unchanged_workspace_decision:
             decision, absent, ulogs = _unchanged_workspace_decision(
                 deps, state, ws, plan, slug, ref, base_shas[slug])

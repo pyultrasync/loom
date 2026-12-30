@@ -203,6 +203,8 @@ def read_outcome(engine, program_id: str, *, server_live: bool,
                 return ProgramOutcome(state, "; ".join(
                     f"run {r.run_id} is {status.value} "
                     f"(gate: {(r.pending_gate or {}).get('kind', _NOT_RECORDED)})"
+                    + (f": {r.pending_gate['message']}"
+                       if (r.pending_gate or {}).get("message") else "")
                     for r in waiting),
                     tuple(r.run_id for r in waiting)
                     if state is FinalState.held_for_approval else ()), False

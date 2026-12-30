@@ -82,19 +82,16 @@ def test_named_switches_are_default_on_config_fields(monkeypatch: pytest.MonkeyP
 _DEFAULT_DOCS = {
     "DESIGN": _ROOT / "docs" / "DESIGN.md",
     "PRODUCT": _ROOT / "docs" / "PRODUCT.md",
-    "README": _ROOT / "README.md",
     "SETUP": _ROOT / "docs" / "SETUP.md",
 }
 LOCAL_DEFAULT = {
     "DESIGN": "over loom's own database; the blank default)",
     "PRODUCT": "`BOARD_BACKEND=local` (the blank default)",
-    "README": "`local` (loom's own database, the default when unset)",
     "SETUP": "a blank value means local",
 }
 STALE_PLANE_DEFAULT = {
     "DESIGN": "`plane` (the blank default)",
     "PRODUCT": "(the blank default) uses Plane",
-    "README": "(self-hosted Plane, the default when unset)",
     "SETUP": "A blank value means plane",
 }
 

@@ -68,7 +68,15 @@ own, went from Approve on the run page to a merged pull request of the approved 
    server pass runs it on the merged commit and writes a proof file naming what merged and
    which commands ran. A brief with no `use_cases` gets neither.
 
-4. **Start the work.** Run this from the root of the loom checkout, the same one the
+4. **Choose what agents may do.** Agents follow your own Claude Code permission settings,
+   and ordinary settings refuse file edits and commands, so the build stops. To change that,
+   set `AGENT_PERMISSION_MODE` in the `.env` of the loom checkout and restart the server.
+   `acceptEdits` allows file edits but still refuses most commands; `bypassPermissions`
+   allows both. The risk: a wider mode lets agents edit files and run commands on your
+   machine without asking you. While the setting is blank, loom passes nothing. It applies
+   in and out of the container sandbox. The choice is yours.
+
+5. **Start the work.** Run this from the root of the loom checkout, the same one the
    server runs from:
 
    ```
@@ -79,7 +87,7 @@ own, went from Approve on the run page to a merged pull request of the approved 
    While it follows, it prints one line when a run is first seen and one each time that
    run's status changes, naming the issue, the run and the status.
 
-5. **Wait for the command to stop.** With the default settings it ends with
+6. **Wait for the command to stop.** With the default settings it ends with
    `final state: held for approval` and exit status 3. That is expected: loom is waiting
    for you, and the server keeps the work. Do not run the command with `--brief` again:
    that plans the work a second time. The line starting with `next step:` is the command
@@ -87,7 +95,7 @@ own, went from Approve on the run page to a merged pull request of the approved 
    it is the address of a run waiting for your approval. For any other final state, read
    the `reason:` line.
 
-6. **Approve the change.** Open <http://localhost:5757/runs>, open the newest run,
+7. **Approve the change.** Open <http://localhost:5757/runs>, open the newest run,
    read what it reports and press **Approve**. The pull request does not exist yet; loom
    opens it only after the approval. If the page shows **Answer escalation** instead,
    type your answer and press that button, then come back when the run waits again.
@@ -105,13 +113,13 @@ own, went from Approve on the run page to a merged pull request of the approved 
    and its reason names the gate `merge_policy_hold`. Read the run page, press
    **Approve** again and run the same follow command again.
 
-7. **Confirm the merge.** On GitHub, open your repository's pull requests and select the
+8. **Confirm the merge.** On GitHub, open your repository's pull requests and select the
    closed ones. The newest one has a title starting with `loom:` and is marked
    **Merged**. Your new README section is on `main`.
 
 ## If your server approves by itself
 
-When `SHIP_APPROVAL` is set to `auto`, loom asks for no approval, so skip step 6.
+When `SHIP_APPROVAL` is set to `auto`, loom asks for no approval, so skip step 7.
 The command keeps following until it prints `final state: finished` and a
 `pull request:` line naming the merged pull request.
 

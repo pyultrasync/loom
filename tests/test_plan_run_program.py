@@ -287,6 +287,15 @@ def test_each_unfinished_ending_has_its_own_state(
     assert len(spawn.run_ids) == 1
 
 
+def test_hold_message_is_printed_with_the_gate(tmp_path, engine, capsys):
+    """E14: a hold that says what to change prints it in the command's reason line."""
+    gate = {"kind": "agent_permission_refused", "message": "Set AGENT_PERMISSION_MODE"}
+    spawn = ScriptedSpawn(engine, {"status": RunStatus.resource_paused, "pending_gate": gate})
+    assert _cli(tmp_path, engine, spawn) == 3
+    assert (f"reason: run {spawn.run_ids[0]} is resource_paused (gate: agent_permission_refused)"
+            ": Set AGENT_PERMISSION_MODE") in capsys.readouterr().out.splitlines()
+
+
 def test_durable_halt_is_reported_as_failed(tmp_path, engine, capsys):
     """Scenario 5: with the default halt switch the reason names the recorded halt."""
     spawn = ScriptedSpawn(engine, {"status": RunStatus.failed, "failure_class": "work"})

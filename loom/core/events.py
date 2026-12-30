@@ -1266,6 +1266,11 @@ event_agent_sandbox_kill_failed = "agent_sandbox_kill_failed"
 # ONE per held call. detail: {failure_class: "environment", reason (runtime_missing|image_missing),
 # runtime, image, probe: argv, returncode+stderr | error}.
 event_agent_sandbox_unavailable = "agent_sandbox_unavailable"
+# agent-permission-mode-setting (always on, no setting): graph _wave_execute stopped the run because
+# Claude Code refused the building agent's tools and the workspace is unchanged. ONE per stopped run,
+# also its pending_gate kind. plan_slug=<slug>. detail: {failure_class: "environment",
+# refused_tools (sorted names), permission_mode (current value, "" = not set), message}.
+event_agent_permission_refused = "agent_permission_refused"
 # gate-check-sandbox-runner (DARK, AGENT_SANDBOX): loom.core.check_sandbox.run_check wrapped a
 # target-repo check command in a token-free per-call container. ONE per sandboxed check call;
 # never on the mode-off path. A timeout also emits the existing agent_sandbox_container_killed /

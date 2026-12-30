@@ -60,7 +60,8 @@ If the user wants one of these, give the step and let the user take it.
    - where you would clone loom, and that `uv sync --frozen` creates a `.venv` there;
    - that loom's state goes under `LOOM_HOME`, by default `~/loom`;
    - that agents will run on this machine with the user's own file and network access and
-     no sandbox, unless the user sets up the container sandbox described in the README;
+     no sandbox, unless the user sets up the container sandbox described in
+     docs/CAPABILITIES-AND-LIMITS.md;
    - that signing in gives loom a GitHub token with the `repo`, `read:user` and `user:email`
      scopes, which it uses to push, open the pull request and merge as the user;
    - that planning fetches and fast-forwards the user's clone of the target repository, and
@@ -87,6 +88,10 @@ If the user wants one of these, give the step and let the user take it.
      `LOOM_SECRET_KEY`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. Set
      `COOKIE_SECURE=false` for plain http on localhost (docs/SETUP.md, section 3).
    - Run `claude login`.
+   - Choose what agents may do and set `AGENT_PERMISSION_MODE` in `.env` (docs/SETUP.md,
+     section 3). Left blank, ordinary Claude Code settings refuse file edits and the run
+     stops. `bypassPermissions` lets agents edit files and run commands without asking.
+     Never choose this for the user.
    - Start the server in a terminal of their own with `make serve`, and leave it running.
    - Open `http://localhost:5757/ui/` and sign in. It must be `localhost`, not `127.0.0.1`:
      the other address ends in `oauth state mismatch`.
