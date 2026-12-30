@@ -1,7 +1,7 @@
 # Capabilities and limits
 
 The detail behind the [README](../README.md). The limits to know before you run loom are
-on the README under [Known limits](../README.md#known-limits); this page has the rest.
+on the README under [Limits](../README.md#limits); this page has the rest.
 
 ## Steps in detail
 
@@ -21,11 +21,21 @@ built. A *program* is the set of runs that came from one brief.
 | Merge | Squash merge into `main`. |
 | Proof | When the brief declares use cases, a later server pass runs their commands on the merged commit in a fresh checkout and writes a file that lists the merged pull request and each command with its exit status. |
 
+A new commit after your approval is not delivered unseen. Before the push it can come from the
+repair after the second review, the lint and test repair or the frozen-file guard's restore;
+after the push, from the repair of a failed CI check on the pushed branch. Either way the run
+is held and its page asks you again.
+
+When the brief declares use cases, the program page waits for the proof: a finished program
+reads "waiting for completion check" until the proof is written. Each step's page names its
+pull request.
+
 ## What is built
 
 Every capability in the [PRODUCT.md](PRODUCT.md) manifest, by its title and `id`. All are
-built and unit-tested. The live evidence is the one approval run on the README; other runs
-are not reported here.
+built and unit-tested. The live evidence is the
+[one approval run](RESULTS.md#measured-results), with its
+[limits](RESULTS.md#what-these-results-do-not-show); other runs are not reported here.
 
 | Capability | id | Code |
 | --- | --- | --- |

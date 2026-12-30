@@ -235,6 +235,8 @@ def run_agent(
     sleep = sleep or time.sleep
     env = _build_agent_env()
     cmd = [cfg.claude_bin, "-p", prompt, "--output-format", "json", "--model", model]
+    if cfg.agent_permission_mode:
+        cmd += ["--permission-mode", cfg.agent_permission_mode]
     sandbox: SandboxCommand | None = None
     if cfg.agent_sandbox:
         from loom.core import events

@@ -89,6 +89,15 @@ Set at least the following in the new file:
 - `knob:SHIP_APPROVAL`. Whether ship waits for a person to move the issue to
   Approved on the configured board (Plane or local), or approves itself when
   set to auto.
+- `knob:AGENT_PERMISSION_MODE`. The Claude Code permission mode loom passes to
+  every agent, in and out of the container sandbox. While it is blank, loom
+  passes nothing and agents follow your own Claude Code permission settings.
+  Ordinary settings refuse file edits and commands, so the first build stops
+  as a setup problem and its message names this setting.
+  `cmd:acceptEdits` allows file edits but still refuses most commands;
+  `cmd:bypassPermissions` allows both. The risk: a wider mode lets agents edit
+  files and run commands on your machine without asking you. Decide before the
+  first run. Restart the server after a change.
 
 Also fill in the GitHub values recorded in section 2, plus the Plane values
 when you chose the Plane board.

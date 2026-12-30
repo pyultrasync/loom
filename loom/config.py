@@ -90,6 +90,8 @@ class Config:
 
     # ── execution substrate ────────────────────────────────────────────
     claude_bin: str = field(default_factory=lambda: _env("CLAUDE_BIN", str(Path.home() / ".local/bin/claude")))
+    # Passed to every agent as --permission-mode; blank passes nothing.
+    agent_permission_mode: str = field(default_factory=lambda: _env("AGENT_PERMISSION_MODE", "").strip())
     isolation: str = field(default_factory=lambda: _env("ISOLATION", "worktree"))  # worktree | clone
     cli_call_timeout_sec: int = field(default_factory=lambda: _env_int("CLI_CALL_TIMEOUT_SEC", 1800))
 

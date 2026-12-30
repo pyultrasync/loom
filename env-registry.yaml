@@ -138,6 +138,7 @@ knobs:
   AGENT_SANDBOX_PIDS: {purpose: "agent-sandbox-command-builder: sandbox container process limit (--pids-limit)", type: int, default: 512, secret: false, restart_scope: child}
   CLAUDE_CODE_OAUTH_TOKEN: {purpose: "Claude Code subscription token handed to the sandboxed agent via the child env only (never argv); blank + AGENT_SANDBOX on = typed environment refusal", type: str, default: "", secret: true, restart_scope: child}
   CLAUDE_BIN:         {purpose: "Claude Code CLI binary path", type: path, default: "~/.local/bin/claude", secret: false, restart_scope: child}
+  AGENT_PERMISSION_MODE: {purpose: "Claude Code permission mode loom passes to every agent as --permission-mode, in and out of the container sandbox. Blank = loom passes nothing and agents follow the developer's own Claude Code settings. A wider mode lets agents edit files and run commands without asking", type: str, default: "", secret: false, restart_scope: child}
   VP_MODEL:           {purpose: "roadmap model", type: str, default: claude-fable-5-2, secret: false, restart_scope: child}
   PM_MODEL:           {purpose: "contracts model", type: str, default: claude-opus-5-5, secret: false, restart_scope: child}
   PLANNER_MODEL:      {purpose: "task-planning model", type: str, default: claude-sonnet-5-5, secret: false, restart_scope: child}
