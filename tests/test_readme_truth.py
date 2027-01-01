@@ -135,7 +135,7 @@ def test_page_links_resolve(page):
 
 
 def test_broken_links_are_refused():
-    good = "[a](#proof-file) [b](../README.md#limits) [c](https://example.com/x)"
+    good = "[a](#proof-file) [b](../README.md#safety) [c](https://example.com/x)"
     bad = ["no-such-page.md", "../README.md#no-such-heading", "#no-such-heading", "https:///x"]
     text = good + "".join(f" [d]({target})" for target in bad)
     assert _broken_links(_RESULTS, text) == bad

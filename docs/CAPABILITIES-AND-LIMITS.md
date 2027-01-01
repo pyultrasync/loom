@@ -1,7 +1,8 @@
 # Capabilities and limits
 
-The detail behind the [README](../README.md). The limits to know before you run loom are
-on the README under [Limits](../README.md#limits); this page has the rest.
+The detail behind the [README](../README.md). What to know before you run loom is
+on the README under [Safety](../README.md#safety) and
+[Where it can improve](../README.md#where-it-can-improve); this page has the rest.
 
 ## Steps in detail
 
