@@ -20,7 +20,11 @@ repository. loom then shows you the diff on a local page and waits.
 If you press **Approve**, loom checks the change again, opens the pull request, waits for your
 CI and merges it. If you press **Reject**, the run ends and nothing is pushed.
 
-It is a server you run yourself, for a developer with a Claude Code subscription.
+In [one recorded run](#results) on our own repository, with other settings than the defaults, loom merged
+the pull request 2 minutes 23 seconds after the approval.
+
+It is a server you run yourself, for a developer with a Claude Code subscription. By default, agents run on
+your machine without a sandbox.
 
 ## Example
 
@@ -113,25 +117,33 @@ changes after your approval, loom asks again. See
 
 ## Results
 
-loom added a version flag and a small cleanup to one of our Python repositories. The 188 tests
-passed before the push, and the pull request was merged 2 minutes 23 seconds after the approval. That
-is one run, by the people who wrote loom. The default work board and approval setting have had no recorded live run. [Full record](docs/RESULTS.md).
+loom added a version flag and a small cleanup to one of our Python repositories. The 188 tests passed before
+the push. That is one run, by the people who wrote loom.
+[Full record](docs/RESULTS.md).
 
-## Limits
+## Safety
 
-- Your repository must be on github.com and allow a squash merge into `main` without a required review.
-  Its own lint and tests must already pass. Without CI, loom merges on its own checks.
-- **Agents run on your machine without a sandbox** by default, with your file and network access, within
-  the [permission setting you choose](#install). loom runs your repository's tests, so use code you trust.
+- **Agents have your file and network access,** within the [permission setting you choose](#install).
+  loom runs your repository's tests, so use code you trust.
 - **Your code goes to Anthropic** through the Claude Code CLI, on your subscription allowance.
 - **loom acts as you on GitHub**, with the `repo` scope. The token is stored encrypted; diffs, logs and
   run records are not.
 - **`SHIP_APPROVAL=auto` removes your approval,** and so does `"approval_policy": "auto"` in a brief.
-- **Do not put the server on the internet.** One person has used it, on macOS.
-- Settings may change before version 1.0.
+- **Do not put the server on the internet.**
+- Without CI, loom merges on its own checks.
 
-[Open an issue](https://github.com/pyultrasync/loom/issues) or
-[report a vulnerability in private](https://github.com/pyultrasync/loom/security/advisories/new).
+[Report a vulnerability in private](https://github.com/pyultrasync/loom/security/advisories/new).
+
+## Where it can improve
+
+[Open an issue](https://github.com/pyultrasync/loom/issues) if you can help.
+
+- **Live runs.** The default work board and approval setting have had none on record.
+- **More users and systems.** One person has used it, on macOS.
+- **More repositories.** Yours must be on github.com, pass its own lint and tests, and allow a squash merge
+  into `main` without a required review.
+
+Settings may change before version 1.0.
 
 ## Licence
 
